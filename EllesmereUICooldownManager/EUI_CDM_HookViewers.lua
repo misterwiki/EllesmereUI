@@ -711,8 +711,8 @@ function ns.SetupViewerHooks()
                                     -- style -1) -- only an EXPLICIT false (user picks None)
                                     -- suppresses, so this fix can't silently strip the pandemic icon from anyone who never touched it.
                                     local pStyle = bd.pandemicGlowStyle or 1
-                                    local custom = pandemicOn and pStyle ~= -1
-                                    local isNone = (bd.pandemicGlow == false)
+                                    local custom = not fd._hidePandemic and pandemicOn and pStyle ~= -1
+                                    local isNone = fd._hidePandemic or bd.pandemicGlow == false
                                     if custom or isNone then
                                         if ns._pandemicHooked and not ns._pandemicHooked[frame]
                                            and ns.HookPandemicState then
@@ -730,9 +730,29 @@ function ns.SetupViewerHooks()
                                         -- lit when the user picked None would stay up
                                         -- until the aura lapsed. Take it down here
                                         -- too; Hide is idempotent and this only runs
-                                        -- for bars actually set to None.
+                                        -- when the bar or icon is set to None.
                                         local pi = frame.PandemicIcon
-                                        if pi and pi:IsShown() then pi:Hide() end
+                                        if pi and pi:IsShown() then
+                                            if ns._pandemicState then ns._pandemicState[frame] = true end
+                                            fd._pandemicSuppressed = true
+                                            pi:Hide()
+                                        end
+                                    elseif fd._pandemicSuppressed and not custom then
+                                        local pi = frame.PandemicIcon
+                                        if pi and not fd._panStale and ns._pandemicState
+                                           and ns._pandemicState[frame] then
+                                            pi:Show()
+                                        end
+                                        fd._pandemicSuppressed = nil
+                                    end
+                                end
+                                if fd and not noPandemic and (inPandemic or fd._hidePandemic)
+                                   and not fd._pandemicLifecycleHooked then
+                                    fd._pandemicLifecycleHooked = true
+                                    frame:HookScript("OnHide", ns._PandemicIconHide)
+                                    if frame.SetPandemicAlertTriggerTime then
+                                        hooksecurefunc(frame, "SetPandemicAlertTriggerTime",
+                                            ns._PandemicWindowSet)
                                     end
                                 end
                                 if inPandemic and fd then
@@ -741,16 +761,6 @@ function ns.SetupViewerHooks()
                                         ov:SetAllPoints(frame)
                                         ov:EnableMouse(false)
                                         fd.pandemicOverlay = ov
-                                        -- Once per frame, and only for icons that
-                                        -- actually glow: the stop edge the tick
-                                        -- cannot see, and the window edge that
-                                        -- says the flag is current again (see
-                                        -- ns._PandemicIconHide).
-                                        frame:HookScript("OnHide", ns._PandemicIconHide)
-                                        if frame.SetPandemicAlertTriggerTime then
-                                            hooksecurefunc(frame, "SetPandemicAlertTriggerTime",
-                                                ns._PandemicWindowSet)
-                                        end
                                     end
                                     -- Same base-level tracking as the buff glow, one
                                     -- level higher so pandemic sits above buff glow.

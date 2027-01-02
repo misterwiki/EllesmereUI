@@ -1004,6 +1004,7 @@ function ns.RearmGateScans()
     ns._customItemFlagScanned = nil
     ns._customRangeColorScanned = nil
     ns._reverseSwipeFlagScanned = nil
+    ns._hidePandemicFlagScanned = nil
     ns._thresholdTextFlagScanned = nil
     ns._customIconFlagScanned = nil
     ns._activeGlowFlagScanned = nil
@@ -1317,6 +1318,17 @@ function ns.RescanReverseSwipeFlag()
             end
         end
     end
+end
+
+function ns.RescanHidePandemicFlag()
+    if ns._cdmAnyHidePandemic or ns._hidePandemicFlagScanned or not EllesmereUIDB then return end
+    ns._hidePandemicFlagScanned = true
+    ns.ForEachSavedSettingsBlock(function(ss)
+        if ss.hidePandemic == "hide" then
+            ns._cdmAnyHidePandemic = true
+            return true
+        end
+    end)
 end
 
 -- Threshold Text gate: set ns._cdmAnyThresholdText once if any saved spell (any spec) has

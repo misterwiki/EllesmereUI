@@ -886,6 +886,7 @@ local function RefreshCDMIconAppearance(barKey)
                 end
                 -- Per-icon Desaturate Inactive override, read by the BuffTicker.
                 fd._desatOverride = (ssb and ssb.desatInactive) or nil
+                fd._hidePandemic = ssb and ssb.hidePandemic == "hide" or nil
 
                 if nThreshold then
                     -- Style: the spell's effective Buff Glow (per-spell
@@ -911,10 +912,21 @@ local function RefreshCDMIconAppearance(barKey)
                     ns.StackGlow_Configure(icon)
                 end
             end
-        elseif fd and fd.stackGlow and ns.StackGlow_Configure then
-            -- Blizzard viewer frames are pooled across cooldown and buff
-            -- families: retire a controller when its frame goes non-buff.
-            ns.StackGlow_Configure(icon)
+        elseif fd then
+            if fd.stackGlow and ns.StackGlow_Configure then
+                -- Blizzard viewer frames are pooled across cooldown and buff families.
+                ns.StackGlow_Configure(icon)
+            end
+            local ss
+            if ns._cdmAnyHidePandemic and ns.ResolveSpellSettings then
+                local fc = _ecmeFC[icon]
+                local sid = fc and (fc.spellID or fc.resolvedSid)
+                if sid then
+                    local setKey = ns.CdmSettingsBar(icon, barKey)
+                    ss = ns.ResolveSpellSettings(icon, sid, ns.GetBarSpellData(setKey), setKey)
+                end
+            end
+            fd._hidePandemic = ss and ss.hidePandemic == "hide" or nil
         end
         -- Update texture -- fill the entire frame. The border renders on top via PP.CreateBorder so no inset is needed.
         if tex then

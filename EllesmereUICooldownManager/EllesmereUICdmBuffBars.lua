@@ -77,20 +77,26 @@ local function _PandemicShow(self)
     _pandemicState[self] = true
     ns._btDirty = true
     if ns.ArmBuffTicker then ns.ArmBuffTicker() end
-    -- Hide Blizzard's PandemicIcon unless "Blizzard Default" (-1). Custom glow styles (>0) replace it; None (0/false) suppresses it.
     local fc = ns._ecmeFC and ns._ecmeFC[self]
     local bk = fc and fc.barKey
     if bk then
         local bd = ns.barDataByKey and ns.barDataByKey[bk]
-        local style = bd and bd.pandemicGlow and bd.pandemicGlowStyle
-        if not style or style ~= -1 then
-            if self.PandemicIcon then self.PandemicIcon:Hide() end
+        local fd = ns._hookFrameData and ns._hookFrameData[self]
+        if (fd and fd._hidePandemic)
+           or (bd and (bd.pandemicGlow == false
+               or (bd.pandemicGlow and bd.pandemicGlowStyle ~= -1))) then
+            if self.PandemicIcon then
+                if fd then fd._pandemicSuppressed = true end
+                self.PandemicIcon:Hide()
+            end
         end
     end
 end
 
 local function _PandemicHide(self)
     _pandemicState[self] = nil
+    local fd = ns._hookFrameData and ns._hookFrameData[self]
+    if fd then fd._pandemicSuppressed = nil end
     ns._btDirty = true
     if ns.ArmBuffTicker then ns.ArmBuffTicker() end
 end

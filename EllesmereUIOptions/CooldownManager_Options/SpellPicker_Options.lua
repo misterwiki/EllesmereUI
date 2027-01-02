@@ -3069,6 +3069,19 @@ local function ShowSpellPicker(anchorFrame, barKey, slotIndex, excludeSet, onSel
                 -- one (same settings as on a buffs bar); isHostedBuff is resolved above
                 -- (slot-based). Hosted buffs are removed from Apply-to-Bar entirely (no strip, no bar-tier chaining in ResolveSpellSettings).
                 hostedBuffNoApply = isHostedBuff
+                if not ns.CDM_NO_PANDEMIC then
+                    local PANDEMIC_ITEMS = {
+                        { val = nil, label = "Default" },
+                        { val = "hide", label = "None" },
+                    }
+                    MakeSubnavRow("Pandemic Glow", PANDEMIC_ITEMS,
+                        function() return ss.hidePandemic end,
+                        function(v)
+                            EnsureSS(); SetOwn("hidePandemic", v)
+                            if v then ns._cdmAnyHidePandemic = true end
+                        end,
+                        function() return not ss.hidePandemic end)
+                end
                 if isBuffBar or isHostedBuff then
                     -- Injected custom/preset buffs (cast-timer driven, identified by a stored
                     -- spellDuration) are show-on-cast only, so the Always Show Buffs/Desaturate Inactive overrides (which act on Blizzard-tracked inactive placeholders) don't apply to them.
